@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courses — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,20,15,0.5); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; z-index: 200; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: var(--color-surface); border-radius: var(--radius-lg); max-width: 600px; width: 100%; padding: 32px; box-shadow: var(--shadow-lg); position: relative; }
+  .modal-close { position: absolute; top: 18px; right: 18px; background: var(--color-surface-alt); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; }
+  .cat-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: -18px auto 28px; max-width: var(--container-max); }
+</style>
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Course Explorer</span>
+      <h1>Find your course after Class 12</h1>
+      <p>Browse courses across Science, Arts, Commerce, Management, Technology, Medical, Agriculture, Diploma and Skill-based streams.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="toolbar" style="grid-template-columns: 2fr 1fr;">
+      <input type="text" id="courseSearch" placeholder="Search course name...">
+      <select id="filterCourseCategory">
+        <option value="all">All Categories</option>
+      </select>
+    </div>
+
+    <div class="results-meta">
+      <span class="count" id="courseResultsCount"></span>
+      <span class="demo-flag">Demo Data</span>
+    </div>
+
+    <div class="card-grid grid-3" id="courseGrid"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<div class="modal-overlay" id="courseModal">
+  <div class="modal-box" id="courseModalContent"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+  function populateCourseFilters() {
+    document.getElementById("filterCourseCategory").innerHTML += courseCategories.map(c => `<option value="${c}">${c}</option>`).join("");
+  }
+
+  function renderCourses() {
+    const textQuery = document.getElementById("courseSearch").value;
+    const category = document.getElementById("filterCourseCategory").value;
+    const result = filterItems(courses, { textQuery, textFields: ["name", "category"], fieldFilters: { category } });
+
+    document.getElementById("courseResultsCount").textContent = `${result.length} course${result.length !== 1 ? "s" : ""} found`;
+    const grid = document.getElementById("courseGrid");
+
+    if (result.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="icon">🔍</div><p>No matching institutions were found. Try changing your search or filters.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = result.map(c => `
+      <div class="listing-card">
+        <div class="listing-top">
+          <div><h3>${c.name}</h3><div class="meta-line">${c.category} · ${c.duration}</div></div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-green">${c.admissionMethod}</span>
+          <span class="tag">${c.entranceExam}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-outline btn-sm" onclick="openCourseModal(${c.id})">View Details</button>
+          <button class="btn btn-ghost btn-sm save-btn ${isSaved('courses', c.id) ? 'saved' : ''}" onclick="handleSaveCourse(${c.id}, this)">
+            ${isSaved('courses', c.id) ? '★ Saved' : '☆ Save Course'}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function handleSaveCourse(id, btn) {
+    const saved = toggleSavedItem("courses", id);
+    btn.classList.toggle("saved", saved);
+    btn.textContent = saved ? "★ Saved" : "☆ Save Course";
+    if (saved) showToast("Course saved", "You'll find this in your dashboard.", "⭐");
+  }
+
+  function openCourseModal(id) {
+    const c = courses.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById("courseModalContent").innerHTML = `
+      <button class="modal-close" onclick="closeCourseModal()" aria-label="Close">&times;</button>
+      <span class="demo-flag">Demo Data</span>
+      <h2 style="margin-top:10px;">${c.name}</h2>
+      <p class="small">${c.category} · ${c.duration}</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="label">Eligibility</div><div class="value">${c.eligibility}</div></div>
+        <div class="info-item"><div class="label">Admission Method</div><div class="value">${c.admissionMethod}</div></div>
+        <div class="info-item"><div class="label">CUET Requirement</div><div class="value">${c.cuetRequirement}</div></div>
+        <div class="info-item"><div class="label">Entrance Exam</div><div class="value">${c.entranceExam}</div></div>
+      </div>
+      <h3 class="mt-24">Career Opportunities</h3>
+      <div class="tag-row" style="margin-bottom:16px;">${c.careers.map(x => `<span class="tag">${x}</span>`).join("")}</div>
+      <h3>Sample Colleges Offering This Course</h3>
+      ${c.colleges.length ? `<div class="tag-row">${c.colleges.map(x => `<span class="tag tag-info">${x}</span>`).join("")}</div>` : `<p class="small">No sample colleges linked yet for this course in the demo dataset.</p>`}
+      <div class="disclaimer-box">${DEMO_DATA_NOTICE}</div>
+    `;
+    document.getElementById("courseModal").classList.add("show");
+  }
+  function closeCourseModal() { document.getElementById("courseModal").classList.remove("show"); }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    populateCourseFilters();
+    renderCourses();
+    ["courseSearch", "filterCourseCategory"].forEach(id => document.getElementById(id).addEventListener("input", renderCourses));
+    const params = new URLSearchParams(window.location.search);
+    const highlight = params.get("highlight");
+    if (highlight) openCourseModal(Number(highlight));
+    document.getElementById("courseModal").addEventListener("click", (e) => { if (e.target.id === "courseModal") closeCourseModal(); });
+  });
+</script>
+</body>
+</html>

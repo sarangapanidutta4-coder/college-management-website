@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universities — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,20,15,0.5); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; z-index: 200; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: var(--color-surface); border-radius: var(--radius-lg); max-width: 600px; width: 100%; padding: 32px; box-shadow: var(--shadow-lg); position: relative; }
+  .modal-close { position: absolute; top: 18px; right: 18px; background: var(--color-surface-alt); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Universities</span>
+      <h1>Explore universities across Assam</h1>
+      <p>State, central, and private universities — with courses, admission methods, and official links.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="toolbar" style="grid-template-columns: 1.6fr 1fr 1fr;">
+      <input type="text" id="uniSearch" placeholder="Search university name, course, or location...">
+      <select id="filterUniType"><option value="all">All Types</option></select>
+      <select id="filterUniAdmission">
+        <option value="all">All Admission Types</option>
+        <option value="CUET">CUET</option>
+        <option value="Non-CUET">Non-CUET</option>
+        <option value="Both">Both</option>
+        <option value="Entrance Exam">Entrance Exam</option>
+      </select>
+    </div>
+
+    <div class="results-meta">
+      <span class="count" id="uniResultsCount"></span>
+      <span class="demo-flag">Demo Data</span>
+    </div>
+
+    <div class="card-grid grid-3" id="uniGrid"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<div class="modal-overlay" id="uniModal">
+  <div class="modal-box" id="uniModalContent"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+  function populateUniFilters() {
+    const types = [...new Set(universities.map(u => u.type))];
+    document.getElementById("filterUniType").innerHTML += types.map(t => `<option value="${t}">${t}</option>`).join("");
+  }
+
+  function renderUnis() {
+    const textQuery = document.getElementById("uniSearch").value;
+    const type = document.getElementById("filterUniType").value;
+    const admissionType = document.getElementById("filterUniAdmission").value;
+
+    const result = filterItems(universities, {
+      textQuery,
+      textFields: ["name", "location", "courses"],
+      fieldFilters: { type, admissionType }
+    });
+
+    document.getElementById("uniResultsCount").textContent = `${result.length} universit${result.length !== 1 ? "ies" : "y"} found`;
+    const grid = document.getElementById("uniGrid");
+
+    if (result.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="icon">🔍</div><p>No matching institutions were found. Try changing your search or filters.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = result.map(u => `
+      <div class="listing-card">
+        <div class="listing-top">
+          <div><h3>${u.name}</h3><div class="meta-line">${u.type} · ${u.location}</div></div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-green">${u.admissionType}</span>
+          ${u.affiliatedColleges ? `<span class="tag">${u.affiliatedColleges} affiliated colleges</span>` : ""}
+        </div>
+        <p class="small mb-0">${u.courses.slice(0, 4).join(", ")}</p>
+        <div class="card-actions">
+          <button class="btn btn-outline btn-sm" onclick="openUniModal(${u.id})">View Details</button>
+          <button class="btn btn-ghost btn-sm save-btn ${isSaved('universities', u.id) ? 'saved' : ''}" onclick="handleSaveUni(${u.id}, this)">
+            ${isSaved('universities', u.id) ? '★ Saved' : '☆ Save University'}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function handleSaveUni(id, btn) {
+    const saved = toggleSavedItem("universities", id);
+    btn.classList.toggle("saved", saved);
+    btn.textContent = saved ? "★ Saved" : "☆ Save University";
+    if (saved) showToast("University saved", "You'll see related updates in your dashboard.", "⭐");
+  }
+
+  function openUniModal(id) {
+    const u = universities.find(x => x.id === id);
+    if (!u) return;
+    document.getElementById("uniModalContent").innerHTML = `
+      <button class="modal-close" onclick="closeUniModal()" aria-label="Close">&times;</button>
+      <span class="demo-flag">Demo Data</span>
+      <h2 style="margin-top:10px;">${u.name}</h2>
+      <p class="small">${u.type} · ${u.location}</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="label">Admission Type</div><div class="value">${u.admissionType}</div></div>
+        <div class="info-item"><div class="label">Affiliated Colleges</div><div class="value">${u.affiliatedColleges || "N/A"}</div></div>
+      </div>
+      <h3 class="mt-24">Courses Offered</h3>
+      <div class="tag-row" style="margin-bottom:16px;">${u.courses.map(c => `<span class="tag">${c}</span>`).join("")}</div>
+      <div class="disclaimer-box">${DEMO_DATA_NOTICE}</div>
+      <a href="${u.website}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Official Website</a>
+    `;
+    document.getElementById("uniModal").classList.add("show");
+  }
+  function closeUniModal() { document.getElementById("uniModal").classList.remove("show"); }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    populateUniFilters();
+    renderUnis();
+    ["uniSearch", "filterUniType", "filterUniAdmission"].forEach(id => document.getElementById(id).addEventListener("input", renderUnis));
+    const params = new URLSearchParams(window.location.search);
+    const highlight = params.get("highlight");
+    if (highlight) openUniModal(Number(highlight));
+    document.getElementById("uniModal").addEventListener("click", (e) => { if (e.target.id === "uniModal") closeUniModal(); });
+  });
+</script>
+</body>
+</html>

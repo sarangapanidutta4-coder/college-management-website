@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admissions — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Admissions</span>
+      <h1>Understand the admission process</h1>
+      <p>A general guide to admissions, CUET and non-CUET routes, entrance examinations, and cutoff tracking.</p>
+    </div>
+  </section>
+
+  <!-- GENERAL ADMISSION STEPS -->
+  <section id="guide">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Step-by-step</span>
+        <h2>General admission process</h2>
+        <p>Every institution has its own specific process — this is the typical flow most students follow. Check each college's own admission process on its profile page.</p>
+      </div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div><h4>Check eligibility</h4><p>Confirm your Class 12 stream, marks, and any subject requirements for your target course.</p></div></div>
+        <div class="step-item"><div class="step-num">2</div><div><h4>Complete registration</h4><p>Register on the relevant admission portal (institutional, CUET, or entrance exam portal).</p></div></div>
+        <div class="step-item"><div class="step-num">3</div><div><h4>Fill in the application form</h4><p>Provide accurate academic and personal details as required.</p></div></div>
+        <div class="step-item"><div class="step-num">4</div><div><h4>Upload required documents</h4><p>Mark sheets, photographs, category certificates, and other documents as specified.</p></div></div>
+        <div class="step-item"><div class="step-num">5</div><div><h4>Pay the application fee</h4><p>Complete the application fee payment through the official portal only.</p></div></div>
+        <div class="step-item"><div class="step-num">6</div><div><h4>Wait for the merit list or entrance result</h4><p>Track publication dates on the institution's website or the Notices page.</p></div></div>
+        <div class="step-item"><div class="step-num">7</div><div><h4>Participate in counselling</h4><p>Attend counselling sessions where applicable, and select your preferred seat.</p></div></div>
+        <div class="step-item"><div class="step-num">8</div><div><h4>Complete document verification</h4><p>Carry original documents for verification as instructed by the institution.</p></div></div>
+        <div class="step-item"><div class="step-num">9</div><div><h4>Pay admission fees</h4><p>Complete the admission/tuition fee payment within the given deadline.</p></div></div>
+        <div class="step-item"><div class="step-num">10</div><div><h4>Confirm admission</h4><p>Complete any final formalities to confirm your seat at the institution.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUET / NON-CUET / ENTRANCE -->
+  <section id="cuet" style="background:var(--color-surface-alt); border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Admission Routes</span>
+        <h2>CUET, non-CUET, and entrance examinations</h2>
+        <p>Compare institutions by how they admit students.</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabCuet">CUET Colleges</button>
+        <button class="tab-btn" data-tab="tabNonCuet">Non-CUET Colleges</button>
+        <button class="tab-btn" data-tab="tabBoth">Accept Both</button>
+        <button class="tab-btn" data-tab="tabEntrance">Entrance Exam Colleges</button>
+      </div>
+      <div>
+        <div class="tab-panel active" id="tabCuet"><div class="card-grid grid-3" id="cuetGrid"></div></div>
+        <div class="tab-panel" id="tabNonCuet"><div class="card-grid grid-3" id="nonCuetGrid"></div></div>
+        <div class="tab-panel" id="tabBoth"><div class="card-grid grid-3" id="bothGrid"></div></div>
+        <div class="tab-panel" id="tabEntrance"><div class="card-grid grid-3" id="entranceGrid"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENTRANCE EXAMS -->
+  <section id="entrance-exams">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Entrance Examinations</span>
+        <h2>Key entrance exams for Assam students</h2>
+      </div>
+      <div class="card-grid grid-2" id="examGrid"></div>
+    </div>
+  </section>
+
+  <!-- CUTOFF TRACKER -->
+  <section id="cutoffs" style="background:var(--color-surface-alt); border-top:1px solid var(--color-border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Merit List & Cutoff Tracker</span>
+        <h2>Track previous and expected cutoffs</h2>
+        <p>Estimated or expected cutoffs are clearly marked. These are not official predictions.</p>
+      </div>
+      <div class="toolbar" style="grid-template-columns: repeat(4, 1fr); margin-top:0;">
+        <select id="cutoffCollege"><option value="all">All Colleges</option></select>
+        <select id="cutoffCourse"><option value="all">All Courses</option></select>
+        <select id="cutoffCategory"><option value="all">All Categories</option></select>
+        <select id="cutoffYear"><option value="all">All Years</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>College</th><th>Course</th><th>Category</th><th>Year</th><th>Opening</th><th>Closing</th><th>Type</th><th></th></tr></thead>
+          <tbody id="cutoffTableBody"></tbody>
+        </table>
+      </div>
+      <p class="small mt-24">Sample Information — Verify with the official institution. Expected cutoffs are estimates only, not guarantees.</p>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+  function renderRouteCard(c) {
+    return `
+      <div class="listing-card">
+        <div class="listing-top"><div><h3>${c.name}</h3><div class="meta-line">${c.location}</div></div></div>
+        <div class="tag-row">
+          <span class="tag tag-green">${c.admissionType}</span>
+          <span class="tag">${c.entranceExam}</span>
+        </div>
+        <div class="card-actions"><a href="colleges.html?highlight=${c.id}" class="btn btn-outline btn-sm">View Details</a></div>
+      </div>
+    `;
+  }
+
+  function renderRouteGrids() {
+    document.getElementById("cuetGrid").innerHTML = colleges.filter(c => c.admissionType === "CUET" || c.admissionType === "Both").map(renderRouteCard).join("") || `<div class="empty-state" style="grid-column:1/-1;">No CUET colleges found in the demo dataset.</div>`;
+    document.getElementById("nonCuetGrid").innerHTML = colleges.filter(c => c.admissionType === "Non-CUET").map(renderRouteCard).join("") || `<div class="empty-state" style="grid-column:1/-1;">No non-CUET colleges found.</div>`;
+    document.getElementById("bothGrid").innerHTML = colleges.filter(c => c.admissionType === "Both").map(renderRouteCard).join("") || `<div class="empty-state" style="grid-column:1/-1;">No colleges accepting both routes found.</div>`;
+    document.getElementById("entranceGrid").innerHTML = colleges.filter(c => c.admissionType === "Entrance Exam").map(renderRouteCard).join("") || `<div class="empty-state" style="grid-column:1/-1;">No entrance-exam colleges found.</div>`;
+  }
+
+  function renderExams() {
+    document.getElementById("examGrid").innerHTML = entranceExams.map(e => `
+      <div class="card">
+        <div class="flex justify-between items-center mb-0"><h3>${e.name}</h3><span class="demo-flag">Demo Data</span></div>
+        <p class="small mb-0"><strong>Eligible Courses:</strong> ${e.eligibleCourses.join(", ")}</p>
+        <p class="small mb-0"><strong>Participating Institutions:</strong> ${e.institutions.join(", ")}</p>
+        <p class="small mb-0"><strong>Application:</strong> ${e.applicationDate} &nbsp;|&nbsp; <strong>Exam:</strong> ${e.examDate}</p>
+        <p class="small">${e.eligibility}</p>
+        <a href="${e.infoLink}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Official Information</a>
+      </div>
+    `).join("");
+  }
+
+  function populateCutoffFilters() {
+    const collegeSel = document.getElementById("cutoffCollege");
+    const courseSel = document.getElementById("cutoffCourse");
+    const catSel = document.getElementById("cutoffCategory");
+    const yearSel = document.getElementById("cutoffYear");
+    [...new Set(cutoffData.map(c => c.college))].forEach(v => collegeSel.innerHTML += `<option value="${v}">${v}</option>`);
+    [...new Set(cutoffData.map(c => c.course))].forEach(v => courseSel.innerHTML += `<option value="${v}">${v}</option>`);
+    [...new Set(cutoffData.map(c => c.category))].forEach(v => catSel.innerHTML += `<option value="${v}">${v}</option>`);
+    [...new Set(cutoffData.map(c => c.year))].forEach(v => yearSel.innerHTML += `<option value="${v}">${v}</option>`);
+  }
+
+  function renderCutoffTable() {
+    const college = document.getElementById("cutoffCollege").value;
+    const course = document.getElementById("cutoffCourse").value;
+    const category = document.getElementById("cutoffCategory").value;
+    const year = document.getElementById("cutoffYear").value;
+
+    const result = filterItems(cutoffData, { fieldFilters: { college, course, category, year } });
+    const body = document.getElementById("cutoffTableBody");
+
+    if (result.length === 0) {
+      body.innerHTML = `<tr><td colspan="8">No matching institutions were found. Try changing your search or filters.</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = result.map(c => `
+      <tr>
+        <td>${c.college}</td><td>${c.course}</td><td>${c.category}</td><td>${c.year}</td>
+        <td>${c.openingCutoff}</td><td>${c.closingCutoff}</td>
+        <td><span class="tag ${c.type === 'expected' ? 'tag-amber' : 'tag-info'}">${c.type === 'expected' ? 'Expected' : 'Previous Year'}</span></td>
+        <td><button class="btn btn-ghost btn-sm" onclick="saveCollegeByName('${c.college.replace(/'/g, "\\'")}')">Save This College</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function saveCollegeByName(name) {
+    const college = colleges.find(c => c.name === name);
+    if (!college) { showToast("Not in directory", "This institution isn't in the demo college directory yet.", "ℹ️"); return; }
+    const saved = toggleSavedItem("colleges", college.id);
+    showToast(saved ? "College saved" : "Removed from saved", saved ? "You'll see related notices in your dashboard." : "", saved ? "⭐" : "🗑️");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderRouteGrids();
+    renderExams();
+    populateCutoffFilters();
+    renderCutoffTable();
+    ["cutoffCollege", "cutoffCourse", "cutoffCategory", "cutoffYear"].forEach(id => document.getElementById(id).addEventListener("change", renderCutoffTable));
+  });
+</script>
+</body>
+</html>

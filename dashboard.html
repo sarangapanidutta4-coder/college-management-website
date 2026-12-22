@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Student Dashboard</span>
+      <h1>Welcome back</h1>
+      <p>Your saved colleges, courses, accommodation, and notification preferences — all in one place.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:24px;">
+    <div class="container" id="dashboardRoot">
+      <div class="dash-layout">
+        <aside class="dash-side">
+          <div class="profile-mini">
+            <div class="avatar-lg" id="dashInitials">--</div>
+            <div style="font-weight:700;" id="dashName">Student</div>
+            <div class="small" id="dashEmail"></div>
+          </div>
+          <nav id="dashSideNav">
+            <a href="#" data-panel="panelProfile" class="active">My Profile</a>
+            <a href="#" data-panel="panelInstitutions">Saved Institutions</a>
+            <a href="#" data-panel="panelCourses">Saved Courses</a>
+            <a href="#" data-panel="panelAccommodation">Saved Accommodation</a>
+            <a href="#" data-panel="panelUpdates">Admission Updates</a>
+            <a href="#" data-panel="panelNotices">Important Notices</a>
+            <a href="#" data-panel="panelDeadlines">Upcoming Deadlines</a>
+            <a href="#" data-panel="panelPrefs">Notification Preferences</a>
+          </nav>
+          <hr class="divider">
+          <button class="btn btn-outline btn-block btn-sm" id="logoutBtn">Log Out</button>
+        </aside>
+
+        <div class="dash-content">
+          <div class="dash-panel active" id="panelProfile">
+            <div class="dash-panel-header"><h2 class="mb-0">My Profile</h2></div>
+            <div class="info-grid">
+              <div class="info-item"><div class="label">Full Name</div><div class="value" id="profileName"></div></div>
+              <div class="info-item"><div class="label">Class 12 Stream</div><div class="value" id="profileStream"></div></div>
+              <div class="info-item"><div class="label">Percentage</div><div class="value" id="profilePercentage"></div></div>
+              <div class="info-item"><div class="label">Preferred Course</div><div class="value" id="profileCourse"></div></div>
+              <div class="info-item"><div class="label">Preferred Location</div><div class="value" id="profileLocation"></div></div>
+              <div class="info-item"><div class="label">Mobile</div><div class="value" id="profileMobile"></div></div>
+            </div>
+          </div>
+
+          <div class="dash-panel" id="panelInstitutions">
+            <div class="dash-panel-header"><h2 class="mb-0">Saved Institutions</h2></div>
+            <div class="card-grid grid-2" id="savedInstitutionsList"></div>
+          </div>
+
+          <div class="dash-panel" id="panelCourses">
+            <div class="dash-panel-header"><h2 class="mb-0">Saved Courses</h2></div>
+            <div class="card-grid grid-2" id="savedCoursesList"></div>
+          </div>
+
+          <div class="dash-panel" id="panelAccommodation">
+            <div class="dash-panel-header"><h2 class="mb-0">Saved Accommodation</h2></div>
+            <div class="card-grid grid-2" id="savedAccommodationList"></div>
+          </div>
+
+          <div class="dash-panel" id="panelUpdates">
+            <div class="dash-panel-header"><h2 class="mb-0">Admission Updates</h2></div>
+            <div class="card-grid grid-2" id="admissionUpdatesList"></div>
+          </div>
+
+          <div class="dash-panel" id="panelNotices">
+            <div class="dash-panel-header"><h2 class="mb-0">Important Notices</h2></div>
+            <div class="card-grid grid-2" id="importantNoticesList"></div>
+          </div>
+
+          <div class="dash-panel" id="panelDeadlines">
+            <div class="dash-panel-header"><h2 class="mb-0">Upcoming Deadlines</h2></div>
+            <div id="deadlinesList"></div>
+          </div>
+
+          <div class="dash-panel" id="panelPrefs">
+            <div class="dash-panel-header"><h2 class="mb-0">Notification Preferences</h2></div>
+            <p class="small">Real-time SMS and WhatsApp notifications will require integration with authorized messaging APIs and user consent. For now, preferences control which notices you see as "relevant" on this dashboard.</p>
+            <h3>Colleges</h3>
+            <div class="checkbox-list" id="prefCollegeCheckboxes"></div>
+            <h3 class="mt-24">Courses</h3>
+            <div class="checkbox-list" id="prefCourseCheckboxes"></div>
+            <button class="btn btn-primary mt-24" id="savePrefsBtn">Save Preferences</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

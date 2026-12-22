@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notices — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Notice Center</span>
+      <h1>Important admission notices</h1>
+      <p>Admission, merit list, cutoff, entrance exam, scholarship, hostel, and institutional notices — in one place.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="toolbar" style="grid-template-columns: 2fr 1fr;">
+      <input type="text" id="noticeSearch" placeholder="Search notices by title or institution...">
+      <select id="noticeCategory">
+        <option value="all">All Categories</option>
+      </select>
+    </div>
+
+    <div class="results-meta">
+      <span class="count" id="noticeResultsCount"></span>
+      <span class="demo-flag">Demo Data</span>
+    </div>
+
+    <div id="relevantNoticeBanner" style="display:none;" class="disclaimer-box"></div>
+
+    <div class="card-grid grid-2" id="noticeGrid"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script src="js/notifications.js"></script>
+<script>
+  function populateNoticeFilters() {
+    const cats = [...new Set(notices.map(n => n.category))];
+    document.getElementById("noticeCategory").innerHTML += cats.map(c => `<option value="${c}">${c}</option>`).join("");
+  }
+
+  function renderNotices() {
+    const textQuery = document.getElementById("noticeSearch").value;
+    const category = document.getElementById("noticeCategory").value;
+    const result = filterItems(notices, { textQuery, textFields: ["title", "institution", "description"], fieldFilters: { category } })
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    document.getElementById("noticeResultsCount").textContent = `${result.length} notice${result.length !== 1 ? "s" : ""} found`;
+    const grid = document.getElementById("noticeGrid");
+
+    if (result.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="icon">🔍</div><p>No matching institutions were found. Try changing your search or filters.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = result.map(n => `
+      <div class="notice-card">
+        <div class="notice-top"><h3>${n.title}</h3><span class="date">${n.date}</span></div>
+        <span class="tag tag-info">${n.category}</span>
+        <span class="tag">${n.institution}</span>
+        <p>${n.description}</p>
+        <button class="btn btn-outline btn-sm" onclick="alert('This is a demo notice. Full notice content and official links would appear here in production.')">Read More</button>
+      </div>
+    `).join("");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    populateNoticeFilters();
+    renderNotices();
+    ["noticeSearch", "noticeCategory"].forEach(id => document.getElementById(id).addEventListener("input", renderNotices));
+
+    if (getCurrentStudent()) {
+      const relevant = getRelevantNotices();
+      const banner = document.getElementById("relevantNoticeBanner");
+      banner.style.display = "block";
+      banner.innerHTML = `Showing notices relevant to your saved colleges and preferences too — visit your <a href="dashboard.html">dashboard</a> to manage preferences.`;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helpdesk — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Helpdesk & Community</span>
+      <h1>Get help with admissions</h1>
+      <p>Institution-specific FAQs, official contacts, and community support groups — clearly labelled by who manages them.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="disclaimer-box">
+        Groups labelled <strong>Official</strong> are run by the institution itself. Groups labelled
+        <strong>Partner-managed</strong> or <strong>Community-managed</strong> are not run by the institution —
+        always cross-check important information with official sources.
+      </div>
+      <div id="helpdeskList"></div>
+    </div>
+  </section>
+
+  <section style="background:var(--color-surface-alt); border-top:1px solid var(--color-border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Community Guidelines</span>
+        <h2>Help keep information accurate</h2>
+      </div>
+      <div class="card-grid grid-3">
+        <div class="card"><h3>Verify before sharing</h3><p>Cross-check dates, cutoffs, and procedures with the official institution before sharing in a group.</p></div>
+        <div class="card"><h3>Label your sources</h3><p>When sharing information, mention whether it's from an official notice or a personal experience.</p></div>
+        <div class="card"><h3>Report misinformation</h3><p>If you spot incorrect information in a community group, flag it to the group admin.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("helpdeskList").innerHTML = helpdesks.map(h => `
+      <div class="card" style="margin-bottom:20px;">
+        <div class="flex justify-between items-center" style="flex-wrap:wrap; gap:8px;">
+          <h3>${h.institution}</h3>
+          <span class="tag ${h.status === 'Official' ? 'tag-green' : 'tag-amber'}">${h.status}</span>
+        </div>
+        <p class="small mb-0"><strong>Contact:</strong> ${h.contact}</p>
+
+        <h4 style="margin-top:16px;">Frequently Asked Questions</h4>
+        ${h.faqs.map(f => `
+          <div class="faq-item">
+            <div class="faq-q">${f.q} <span class="chevron">▾</span></div>
+            <div class="faq-a">${f.a}</div>
+          </div>
+        `).join("")}
+
+        <h4 style="margin-top:16px;">Important Links</h4>
+        <div class="tag-row">
+          ${h.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">${l.label}</a>`).join("")}
+        </div>
+
+        <h4 style="margin-top:16px;">Community Support</h4>
+        <div class="tag-row">
+          ${h.communityGroups.map(g => `<span class="tag ${g.status === 'Official' ? 'tag-green' : 'tag-amber'}">${g.platform}: ${g.label} — ${g.status}</span>`).join("")}
+        </div>
+      </div>
+    `).join("");
+    initFaqAccordions();
+  });
+</script>
+</body>
+</html>

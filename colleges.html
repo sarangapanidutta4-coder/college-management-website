@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore Colleges — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,20,15,0.5); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; z-index: 200; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: var(--color-surface); border-radius: var(--radius-lg); max-width: 640px; width: 100%; padding: 32px; box-shadow: var(--shadow-lg); position: relative; }
+  .modal-close { position: absolute; top: 18px; right: 18px; background: var(--color-surface-alt); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; }
+  .modal-box .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+  .modal-box .meta-grid .info-item { background: var(--color-surface-alt); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .modal-box .meta-grid .label { font-size: 0.74rem; color: var(--color-text-faint); }
+  .modal-box .meta-grid .value { font-weight: 600; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Explore Colleges</span>
+      <h1>Find the right college for you</h1>
+      <p>Search and filter colleges across Assam by location, admission type, and courses offered.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="toolbar">
+      <input type="text" id="collegeSearch" placeholder="Search college name, course, or location...">
+      <select id="filterLocation"><option value="all">All Locations</option></select>
+      <select id="filterType"><option value="all">All Institution Types</option></select>
+      <select id="filterAdmission">
+        <option value="all">All Admission Types</option>
+        <option value="CUET">CUET</option>
+        <option value="Non-CUET">Non-CUET</option>
+        <option value="Both">Both</option>
+        <option value="Entrance Exam">Entrance Exam</option>
+      </select>
+      <select id="filterHostel">
+        <option value="all">Hostel: Any</option>
+        <option value="yes">Hostel Available</option>
+        <option value="no">No Hostel</option>
+      </select>
+    </div>
+
+    <div class="results-meta">
+      <span class="count" id="resultsCount"></span>
+      <span class="demo-flag">Demo Data</span>
+    </div>
+
+    <div class="card-grid grid-3" id="collegeGrid"></div>
+  </div>
+
+  <section>
+    <div class="container disclaimer-box">
+      College and admission details on this platform are sample information for demonstration purposes. Always verify course fees, cutoffs, and admission procedures with the official institution before making a decision.
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<!-- College detail modal -->
+<div class="modal-overlay" id="collegeModal">
+  <div class="modal-box" id="collegeModalContent"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+  let currentFiltered = colleges;
+
+  function populateFilterOptions() {
+    const locs = [...new Set(colleges.map(c => c.location))];
+    const types = [...new Set(colleges.map(c => c.type))];
+    document.getElementById("filterLocation").innerHTML += locs.map(l => `<option value="${l}">${l}</option>`).join("");
+    document.getElementById("filterType").innerHTML += types.map(t => `<option value="${t}">${t}</option>`).join("");
+  }
+
+  function renderColleges() {
+    const textQuery = document.getElementById("collegeSearch").value;
+    const location = document.getElementById("filterLocation").value;
+    const type = document.getElementById("filterType").value;
+    const admissionType = document.getElementById("filterAdmission").value;
+    const hostel = document.getElementById("filterHostel").value;
+
+    let result = filterItems(colleges, {
+      textQuery,
+      textFields: ["name", "location", "courses"],
+      fieldFilters: { location, type, admissionType }
+    });
+
+    if (hostel === "yes") result = result.filter(c => c.hostelAvailable);
+    if (hostel === "no") result = result.filter(c => !c.hostelAvailable);
+
+    currentFiltered = result;
+    document.getElementById("resultsCount").textContent = `${result.length} college${result.length !== 1 ? "s" : ""} found`;
+
+    const grid = document.getElementById("collegeGrid");
+    if (result.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="icon">🔍</div><p>No matching institutions were found. Try changing your search or filters.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = result.map(c => `
+      <div class="listing-card">
+        <div class="listing-top">
+          <div>
+            <h3>${c.name}</h3>
+            <div class="meta-line">${c.type} · ${c.location}</div>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-green">${c.admissionType}</span>
+          ${c.hostelAvailable ? '<span class="tag tag-info">Hostel Available</span>' : ""}
+          <span class="tag">${c.entranceExam}</span>
+        </div>
+        <p class="small mb-0">${c.courses.slice(0, 4).join(", ")}</p>
+        <div class="card-actions">
+          <button class="btn btn-outline btn-sm" onclick="openCollegeModal(${c.id})">View Details</button>
+          <button class="btn btn-ghost btn-sm save-btn ${isSaved('colleges', c.id) ? 'saved' : ''}" data-save-id="${c.id}" onclick="handleSaveCollege(${c.id}, this)">
+            ${isSaved('colleges', c.id) ? '★ Saved' : '☆ Save College'}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function handleSaveCollege(id, btn) {
+    const saved = toggleSavedItem("colleges", id);
+    btn.classList.toggle("saved", saved);
+    btn.textContent = saved ? "★ Saved" : "☆ Save College";
+    if (saved) showToast("College saved", "You'll see related updates in your dashboard.", "⭐");
+  }
+
+  function openCollegeModal(id) {
+    const c = colleges.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById("collegeModalContent").innerHTML = `
+      <button class="modal-close" onclick="closeCollegeModal()" aria-label="Close">&times;</button>
+      <span class="demo-flag">Demo Data</span>
+      <h2 style="margin-top:10px;">${c.name}</h2>
+      <p class="small mb-0">${c.type} · ${c.location}</p>
+      <div class="meta-grid">
+        <div class="info-item"><div class="label">Admission Type</div><div class="value">${c.admissionType}</div></div>
+        <div class="info-item"><div class="label">CUET Requirement</div><div class="value">${c.cuetRequirement}</div></div>
+        <div class="info-item"><div class="label">Entrance Exam</div><div class="value">${c.entranceExam}</div></div>
+        <div class="info-item"><div class="label">Approx. Fees</div><div class="value">${c.fees}</div></div>
+        <div class="info-item"><div class="label">Eligibility</div><div class="value">${c.eligibility}</div></div>
+        <div class="info-item"><div class="label">Hostel</div><div class="value">${c.hostelAvailable ? "Available" : "Not Available"}</div></div>
+        <div class="info-item"><div class="label">Previous Cutoff</div><div class="value">${c.previousCutoff}</div></div>
+        <div class="info-item"><div class="label">Contact</div><div class="value">${c.contact}</div></div>
+      </div>
+      <h3>Courses Available</h3>
+      <div class="tag-row" style="margin-bottom:16px;">${c.courses.map(x => `<span class="tag">${x}</span>`).join("")}</div>
+      <h3>Admission Process</h3>
+      <p>${c.admissionProcess}</p>
+      <h3>Important Dates</h3>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table><tbody>
+          ${c.importantDates.map(d => `<tr><td>${d.label}</td><td>${d.date}</td></tr>`).join("")}
+        </tbody></table>
+      </div>
+      <div class="disclaimer-box">${DEMO_DATA_NOTICE}</div>
+      <div class="flex gap-12" style="flex-wrap:wrap;">
+        <a href="${c.website}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Official Website</a>
+        <a href="accommodation.html?near=${encodeURIComponent(c.name)}" class="btn btn-outline btn-sm">Accommodation Near This Institution</a>
+      </div>
+    `;
+    document.getElementById("collegeModal").classList.add("show");
+  }
+
+  function closeCollegeModal() {
+    document.getElementById("collegeModal").classList.remove("show");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    populateFilterOptions();
+    renderColleges();
+    ["collegeSearch", "filterLocation", "filterType", "filterAdmission", "filterHostel"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderColleges);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const highlight = params.get("highlight");
+    if (highlight) openCollegeModal(Number(highlight));
+
+    document.getElementById("collegeModal").addEventListener("click", (e) => {
+      if (e.target.id === "collegeModal") closeCollegeModal();
+    });
+  });
+</script>
+</body>
+</html>

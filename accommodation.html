@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accommodation — After 12th Assam</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Find Student Accommodation</span>
+      <h1>Hostels, PGs, and rental rooms near your college</h1>
+      <p>Search verified-format demo listings for college hostels, university hostels, PG accommodation, and student rental rooms.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="toolbar" style="grid-template-columns: 1.4fr repeat(5, 1fr);">
+      <input type="text" id="accSearch" placeholder="Search by college, location, or property...">
+      <select id="accType">
+        <option value="all">All Types</option>
+        <option value="College Hostel">College Hostel</option>
+        <option value="PG">PG</option>
+        <option value="Rental Room">Rental Room</option>
+      </select>
+      <select id="accRoomType">
+        <option value="all">Any Room Type</option>
+        <option value="Shared">Shared</option>
+        <option value="Private">Private</option>
+      </select>
+      <select id="accGender">
+        <option value="all">Boys / Girls / Any</option>
+        <option value="Boys">Boys</option>
+        <option value="Girls">Girls</option>
+        <option value="Any">Any</option>
+      </select>
+      <select id="accBudget">
+        <option value="all">Any Budget</option>
+        <option value="4000">Up to ₹4,000</option>
+        <option value="6000">Up to ₹6,000</option>
+        <option value="8000">Up to ₹8,000</option>
+      </select>
+      <select id="accFlexible">
+        <option value="all">Agreement: Any</option>
+        <option value="yes">No Long-Term Agreement Required</option>
+      </select>
+    </div>
+
+    <div class="results-meta">
+      <span class="count" id="accResultsCount"></span>
+      <span class="demo-flag">Demo Data</span>
+    </div>
+
+    <div class="card-grid grid-3" id="accGrid"></div>
+
+    <div class="disclaimer-box mt-24">
+      "No Long-Term Agreement Required" reflects what the listing owner has indicated and does not mean the property
+      is legally exempt from all rental agreements or documentation requirements. Students should verify rental
+      conditions, agreements, documentation requirements, and payment terms directly with the property owner before
+      making any decision.
+    </div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+  function renderAccommodations() {
+    const textQuery = document.getElementById("accSearch").value;
+    const type = document.getElementById("accType").value;
+    const roomType = document.getElementById("accRoomType").value;
+    const gender = document.getElementById("accGender").value;
+    const budget = document.getElementById("accBudget").value;
+    const flexible = document.getElementById("accFlexible").value;
+
+    let result = filterItems(accommodations, {
+      textQuery,
+      textFields: ["name", "location", "nearInstitution"],
+      fieldFilters: { type, roomType, gender }
+    });
+
+    if (budget !== "all") {
+      result = result.filter(a => parseInt(a.rent.replace(/[^\d]/g, "")) <= parseInt(budget));
+    }
+    if (flexible === "yes") {
+      result = result.filter(a => a.flexibleStay);
+    }
+
+    document.getElementById("accResultsCount").textContent = `${result.length} listing${result.length !== 1 ? "s" : ""} found`;
+    const grid = document.getElementById("accGrid");
+
+    if (result.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="icon">🔍</div><p>No matching institutions were found. Try changing your search or filters.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = result.map(a => `
+      <div class="listing-card">
+        <div class="listing-top">
+          <div><h3>${a.name}</h3><div class="meta-line">${a.type} · ${a.location}</div></div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-green">${a.rent}</span>
+          <span class="tag">${a.roomType}</span>
+          <span class="tag">${a.gender}</span>
+          ${a.flexibleStay ? '<span class="tag tag-amber">Flexible Stay Available</span>' : ""}
+        </div>
+        <p class="small mb-0"><strong>Near:</strong> ${a.nearInstitution} (${a.distance})</p>
+        <p class="small mb-0"><strong>Deposit:</strong> ${a.deposit} · <strong>Seats:</strong> ${a.seats}</p>
+        <p class="small mb-0"><strong>Agreement:</strong> ${a.agreementNote}</p>
+        <p class="small mb-0"><strong>Notice Period:</strong> ${a.noticePeriod}</p>
+        <div class="tag-row">${a.facilities.map(f => `<span class="tag">${f}</span>`).join("")}</div>
+        <div class="card-actions">
+          <a href="tel:${a.contact}" class="btn btn-outline btn-sm">Contact Owner</a>
+          <button class="btn btn-ghost btn-sm save-btn ${isSaved('accommodation', a.id) ? 'saved' : ''}" onclick="handleSaveAcc(${a.id}, this)">
+            ${isSaved('accommodation', a.id) ? '★ Saved' : '☆ Save'}
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function handleSaveAcc(id, btn) {
+    const saved = toggleSavedItem("accommodation", id);
+    btn.classList.toggle("saved", saved);
+    btn.textContent = saved ? "★ Saved" : "☆ Save";
+    if (saved) showToast("Accommodation saved", "You'll find this listing in your dashboard.", "⭐");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderAccommodations();
+    ["accSearch", "accType", "accRoomType", "accGender", "accBudget", "accFlexible"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderAccommodations)
+    );
+
+    const params = new URLSearchParams(window.location.search);
+    const near = params.get("near");
+    if (near) {
+      document.getElementById("accSearch").value = near;
+      renderAccommodations();
+    }
+  });
+</script>
+</body>
+</html>

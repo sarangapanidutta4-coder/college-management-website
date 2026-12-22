@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After 12th Assam — Your Journey After Class 12 Starts Here</title>
+<meta name="description" content="Find colleges, universities, courses, admissions guidance, and accommodation after Class 12 in Assam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="site-header" class="site-header"></header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">After Class 12, in Assam</span>
+        <h1>Your Journey After Class 12 Starts Here</h1>
+        <p class="lede">Find the right college, course, accommodation, admission information, and everything you need for your next academic journey.</p>
+
+        <form id="heroSearchForm" class="search-panel" role="search">
+          <label for="heroSearchInput" class="sr-only">Search colleges, courses or universities</label>
+          <input type="text" id="heroSearchInput" placeholder="Search colleges, courses or universities..." autocomplete="off">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+        <div id="heroSearchResults" class="search-results-preview"></div>
+
+        <div class="hero-ctas">
+          <a href="colleges.html" class="btn btn-primary">Explore Colleges</a>
+          <a href="courses.html" class="btn btn-outline">Find Your Course</a>
+          <a href="admissions.html" class="btn btn-outline">Admission Help</a>
+          <a href="accommodation.html" class="btn btn-outline">Find Accommodation</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <span class="badge">Demo Data — Prototype Platform</span>
+        <h3 style="color:#fff; margin-bottom:6px;">Everything after Class 12, in one place</h3>
+        <p style="color:rgba(255,255,255,0.78); font-size:0.92rem;">Colleges, courses, CUET & entrance exams, cutoffs, accommodation, and an AI assistant — built for students in Assam.</p>
+        <div class="stat-grid" id="heroStatGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAND -->
+  <section class="stats-band">
+    <div class="container">
+      <div class="card-grid grid-4" id="statsBand"></div>
+      <p class="demo-note">Demo Data — figures shown are for prototype demonstration and are not verified enrollment statistics.</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">What you can do here</span>
+        <h2>One platform, every step after Class 12</h2>
+        <p>From choosing a course to finding a place to stay, After 12th Assam brings together the tools students need most.</p>
+      </div>
+      <div class="card-grid grid-4" id="featureGrid"></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section style="background:var(--color-surface-alt); border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps to your next college</h2>
+      </div>
+      <div class="steps-list" style="max-width:760px;">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div><h4>Search & compare</h4><p>Explore colleges, universities, and courses filtered by location, stream, and admission type.</p></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div><h4>Understand admissions</h4><p>Check CUET requirements, entrance exams, cutoffs, and step-by-step admission guidance.</p></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div><h4>Plan your stay & finances</h4><p>Find accommodation near your college and explore scholarships and financing options.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section>
+    <div class="container text-center">
+      <span class="eyebrow">Not sure where to start?</span>
+      <h2>Ask the After 12th AI Assistant</h2>
+      <p style="margin:0 auto 20px;">Get quick answers about courses, colleges, CUET, entrance exams, and accommodation — powered by predefined demo responses for now.</p>
+      <a href="ai-assistant.html" class="btn btn-accent">Chat with the Assistant</a>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("heroStatGrid").innerHTML = `
+      <div class="stat"><div class="num">${platformStats.colleges}+</div><div class="label">Colleges Listed</div></div>
+      <div class="stat"><div class="num">${platformStats.universities}+</div><div class="label">Universities</div></div>
+      <div class="stat"><div class="num">${platformStats.courses}+</div><div class="label">Courses Available</div></div>
+      <div class="stat"><div class="num">${platformStats.studentsHelped}+</div><div class="label">Students Helped</div></div>
+    `;
+
+    document.getElementById("statsBand").innerHTML = `
+      <div class="stat-item"><div class="num">${platformStats.colleges}+</div><div class="label">Colleges Listed</div></div>
+      <div class="stat-item"><div class="num">${platformStats.universities}+</div><div class="label">Universities</div></div>
+      <div class="stat-item"><div class="num">${platformStats.courses}+</div><div class="label">Courses Available</div></div>
+      <div class="stat-item"><div class="num">${platformStats.studentsHelped}+</div><div class="label">Students Helped</div></div>
+    `;
+
+    const features = [
+      { icon: "🏫", title: "Find Colleges", desc: "Search and filter colleges by location, type, and courses offered.", href: "colleges.html" },
+      { icon: "📘", title: "Explore Courses", desc: "Browse courses across Science, Arts, Commerce, Technology, and more.", href: "courses.html" },
+      { icon: "🧭", title: "Admission Guidance", desc: "Step-by-step guidance through the admission process.", href: "admissions.html" },
+      { icon: "📝", title: "CUET Information", desc: "Understand which colleges require, accept, or skip CUET.", href: "admissions.html#cuet" },
+      { icon: "🎯", title: "Entrance Exams", desc: "JEE, NEET, Assam CEE, ICAR AIEEA and more, explained simply.", href: "admissions.html#entrance-exams" },
+      { icon: "📋", title: "Merit Lists", desc: "Track merit list publication dates for your target colleges.", href: "admissions.html#cutoffs" },
+      { icon: "📊", title: "Cutoff Tracker", desc: "Compare previous-year and expected cutoffs across colleges.", href: "admissions.html#cutoffs" },
+      { icon: "🛏️", title: "Accommodation", desc: "Find hostels, PGs, and rental rooms near your college.", href: "accommodation.html" },
+      { icon: "💰", title: "Scholarships & Finance", desc: "Explore education loans, scholarships, and financing tools.", href: "finance.html" },
+      { icon: "🤖", title: "AI Assistant", desc: "Ask questions and get instant demo-guided answers.", href: "ai-assistant.html" }
+    ];
+    document.getElementById("featureGrid").innerHTML = features.map(f => `
+      <a href="${f.href}" class="card feature-card">
+        <div class="icon">${f.icon}</div>
+        <h3>${f.title}</h3>
+        <p>${f.desc}</p>
+        <span class="card-link">Explore →</span>
+      </a>
+    `).join("");
+  });
+</script>
+</body>
+</html>
